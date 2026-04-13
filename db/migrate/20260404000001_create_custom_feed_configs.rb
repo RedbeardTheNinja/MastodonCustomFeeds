@@ -2,7 +2,7 @@
 
 class CreateCustomFeedConfigs < ActiveRecord::Migration[7.2]
   def change
-    create_table :custom_feed_configs do |t|
+    create_table :custom_feed_configs, if_not_exists: true do |t|
       t.references :account, null: false, foreign_key: true
       t.references :list,    null: false, foreign_key: true, index: { unique: true }
       t.boolean    :enabled,              null: false, default: true
@@ -12,6 +12,6 @@ class CreateCustomFeedConfigs < ActiveRecord::Migration[7.2]
       t.timestamps
     end
 
-    add_index :custom_feed_configs, :last_pulled_at
+    add_index :custom_feed_configs, :last_pulled_at, if_not_exists: true
   end
 end

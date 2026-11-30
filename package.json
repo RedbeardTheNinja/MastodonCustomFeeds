@@ -1,0 +1,10 @@
+{
+  "name": "mastodon-custom-feeds",
+  "private": true,
+  "scripts": {
+    "screenshots": "node scripts/take_screenshots.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.57.0"
+  }
+}

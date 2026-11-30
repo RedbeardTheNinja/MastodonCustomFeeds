@@ -5,6 +5,10 @@ module MastodonCustomFeeds
     # Do not isolate namespace — CustomFeeds::* loads into the shared namespace
     # so Mastodon's own classes can reference them without a gem prefix.
 
+    rake_tasks do
+      Dir["#{root}/lib/tasks/**/*.rake"].sort.each { |f| load f }
+    end
+
     initializer 'mastodon_custom_feeds.migrations' do |app|
       unless app.root.to_s == root.to_s
         config.paths['db/migrate'].expanded.each do |path|

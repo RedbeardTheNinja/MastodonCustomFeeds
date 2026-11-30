@@ -1,6 +1,8 @@
 # Changelog
 
-## [Unreleased]
+## [0.1.0] - 2026-11-30
+
+Requires Mastodon 4.7. Tested on v4.7.6 with Ruby 4.0.
 
 ### Added
 - Initial extraction from personal Mastodon fork

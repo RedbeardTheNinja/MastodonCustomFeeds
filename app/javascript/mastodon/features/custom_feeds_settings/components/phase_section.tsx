@@ -6,6 +6,8 @@ import type { MessageDescriptor } from 'react-intl';
 import DeleteIcon from '@/material-icons/400-24px/delete.svg?react';
 import { Icon } from 'mastodon/components/icon';
 
+import { renderStepOptions } from '../extensions';
+
 import { BlockedTagsOptions } from './step_options/blocked_tags_options';
 import { FriendsLikedOptions } from './step_options/friends_liked_options';
 import { OnInteractionOptions } from './step_options/on_interaction_options';
@@ -55,6 +57,8 @@ const StepOptionsForm = ({
   options: Record<string, unknown>;
   onChange: (opts: Record<string, unknown>) => void;
 }) => {
+  const extension = renderStepOptions({ stepType, options, onChange });
+  if (extension) return extension;
   if (stepType === 'remote_tag_timeline') {
     return <RemoteTagTimelineOptions options={options} onChange={onChange} />;
   }

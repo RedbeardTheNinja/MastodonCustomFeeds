@@ -22,6 +22,7 @@ class Api::V1::CustomFeedsController < Api::BaseController
     @config = CustomFeedConfig.new(
       account: current_account,
       list: list,
+      feed_type: params.fetch(:feed_type, CustomFeeds::FeedTypes::Standard.key),
       enabled: params.fetch(:enabled, true),
       pull_cadence_minutes: params.fetch(:pull_cadence_minutes, 15).to_i
     )
@@ -35,6 +36,7 @@ class Api::V1::CustomFeedsController < Api::BaseController
   end
 
   def update
+    @config.feed_type            = params[:feed_type]            if params.key?(:feed_type)
     @config.enabled              = params[:enabled]              if params.key?(:enabled)
     @config.pull_cadence_minutes = params[:pull_cadence_minutes].to_i if params.key?(:pull_cadence_minutes)
 
@@ -61,10 +63,10 @@ class Api::V1::CustomFeedsController < Api::BaseController
     config.custom_feed_steps.destroy_all
     steps.each do |step_attrs|
       config.custom_feed_steps.create!(
-        phase:     step_attrs[:phase],
+        phase: step_attrs[:phase],
         step_type: step_attrs[:step_type],
-        position:  step_attrs.fetch(:position, 0),
-        options:   step_attrs.fetch(:options, {})
+        position: step_attrs.fetch(:position, 0),
+        options: step_attrs.fetch(:options, {})
       )
     end
   end

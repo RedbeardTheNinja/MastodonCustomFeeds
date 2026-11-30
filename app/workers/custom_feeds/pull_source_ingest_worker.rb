@@ -67,8 +67,8 @@ module CustomFeeds
         end
       end
 
-      CustomFeeds::Metrics.record_pull_source_fetched(count: total_fetched)
-      CustomFeeds::Metrics.record_pull_source_run(attempts: attempts_made)
+      CustomFeeds::Metrics.record_pull_source_fetched(feed_type: config.feed_type, count: total_fetched)
+      CustomFeeds::Metrics.record_pull_source_run(feed_type: config.feed_type, attempts: attempts_made)
 
       config.update_column(:last_pulled_at, Time.current)
 
@@ -133,8 +133,8 @@ module CustomFeeds
           next
         end
 
-        CustomFeeds::FeedManager.instance.push_and_stream(config, status)
-        CustomFeeds::Metrics.record_insert(result: 'pushed')
+        result = config.feed_type_handler.deliver(config, status)
+        CustomFeeds::Metrics.record_insert(feed_type: config.feed_type, result: result)
         promoted += 1
       end
 

@@ -5,16 +5,16 @@ module CustomFeeds
   # prometheus_exporter collector.  All calls are no-ops when the exporter
   # is not loaded or the client is not connected — metrics must never raise.
   module Metrics
-    def self.record_insert(result:)
-      send_metric(metric: 'insert', result: result)
+    def self.record_insert(feed_type:, result:)
+      send_metric(metric: 'insert', feed_type: feed_type, result: result)
     end
 
-    def self.record_pull_source_fetched(count:)
-      send_metric(metric: 'pull_source_fetched', count: count)
+    def self.record_pull_source_fetched(feed_type:, count:)
+      send_metric(metric: 'pull_source_fetched', feed_type: feed_type, count: count)
     end
 
-    def self.record_pull_source_run(attempts:)
-      send_metric(metric: 'pull_source_run', attempts: attempts)
+    def self.record_pull_source_run(feed_type:, attempts:)
+      send_metric(metric: 'pull_source_run', feed_type: feed_type, attempts: attempts)
     end
 
     def self.record_redis_gauge(feed_type:, memory_bytes:, key_count:)
@@ -38,7 +38,8 @@ module CustomFeeds
     private_class_method :send_metric
 
     def self.enabled?
-      defined?(::PrometheusExporter::Client) &&
+      ENV['MASTODON_PROMETHEUS_EXPORTER_ENABLED'] == 'true' &&
+        defined?(::PrometheusExporter::Client) &&
         ::PrometheusExporter::Client.default
     end
     private_class_method :enabled?

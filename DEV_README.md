@@ -5,7 +5,7 @@ and regenerating the README screenshots.
 
 ## Prerequisites
 
-- The [Mastodon fork](https://github.com/antyppdet/mastodon) checked out alongside this
+- The [Mastodon fork](https://github.com/RedbeardTheNinja/mastodon) checked out alongside this
   repo (both under the same parent directory)
 - Ruby 3.4.x — install via `rvm` or `rbenv`
 - Node 24.x — install via `nvm` or `fnm`
@@ -110,13 +110,11 @@ Screenshots are saved to `docs/screenshots/`. The script captures:
 
 ## Running tests
 
-Tests for this gem live in the **Mastodon fork's** spec directory. Run them from the fork:
+Specs live in this repo's `spec/` and run against the Mastodon checkout's `rails_helper`:
 
 ```bash
 cd /workspaces/mastodon
-bin/rspec spec/models/custom_feed_config_spec.rb
-bin/rspec spec/workers/custom_feeds/
-bin/flatware rspec spec/   # full suite (parallel)
+bin/rspec /workspaces/MastodonCustomFeeds/spec
 ```
 
 ## Gem structure

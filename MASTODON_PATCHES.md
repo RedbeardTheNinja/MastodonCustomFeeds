@@ -1,12 +1,23 @@
 # Mastodon Source Patches
 
-These are the five one-time edits required to integrate `mastodon-custom-feeds` into a
-Mastodon installation. They are small and stable — none of them touch business logic,
-only navigation wiring and framework registration.
+Everything the gem can do from outside Mastodon, it does. The engine adds its
+API and web routes, merges its jobs into the Sidekiq schedule, registers its
+Prometheus collector and loads its own migrations. The settings UI ships its
+own stylesheet.
 
-**Tested against:** Mastodon `main` branch as of 2026-04 (targets 4.3.x / 4.4.x).
+That leaves these one-time edits to Mastodon source, all of them frontend wiring
+or a single generic streaming event:
 
-After applying these patches, run the JS install task and rebuild:
+| # | File | Change |
+|---|---|---|
+| 1 | `Gemfile` | add the gem |
+| 2 | `app/javascript/mastodon/features/navigation_panel/index.tsx` | nav entry |
+| 3 | `app/javascript/mastodon/features/ui/util/async-components.js` | async component |
+| 4 | `app/javascript/mastodon/features/ui/index.jsx` | route |
+| 5 | `app/javascript/mastodon/reducers/index.ts` | reducer |
+| 6 | `app/javascript/mastodon/actions/streaming.js` | `feeds.remove` event |
+
+After applying them, copy the frontend files in and rebuild:
 
 ```bash
 bin/rails mastodon_custom_feeds:install:javascript
@@ -15,44 +26,33 @@ yarn build:production
 
 ---
 
-## 1. `config/routes/api.rb` — add API route
+## 1. `Gemfile`
 
-Inside the `namespace :v1` block, alongside other resource routes:
-
-```diff
-     resources :lists, only: [:index, :create, :show, :update, :destroy] do
-       resource :accounts, only: [:show, :create, :destroy], module: :lists
-     end
-+
-+    resources :custom_feeds, only: [:index, :create, :show, :update, :destroy]
+```ruby
+gem 'mastodon-custom-feeds', github: 'RedbeardTheNinja/MastodonCustomFeeds', tag: 'v0.1.0',
+                             require: 'mastodon_custom_feeds'
 ```
 
----
+## 2. `navigation_panel/index.tsx` — nav entry
 
-## 2. `app/javascript/mastodon/features/navigation_panel/index.tsx` — nav entry
-
-**Step 2a** — add the message descriptor (in the `defineMessages` block with other nav messages):
-
-```diff
-   favourites: { id: 'navigation_bar.favourites', defaultMessage: 'Favorites' },
-   bookmarks: { id: 'navigation_bar.bookmarks', defaultMessage: 'Bookmarks' },
-+  customFeeds: {
-+    id: 'navigation_bar.custom_feeds',
-+    defaultMessage: 'Custom Feeds',
-+  },
-   preferences: {
-```
-
-**Step 2b** — add the icon import (alongside other icon imports at the top of the file):
+Icon imports, alongside the other icon imports:
 
 ```diff
 +import TuneActiveIcon from '@/material-icons/400-24px/tune-fill.svg?react';
 +import TuneIcon from '@/material-icons/400-24px/tune.svg?react';
 ```
 
-(Skip this if these icons are already imported in the file.)
+Message descriptor, in the `defineMessages` block:
 
-**Step 2c** — add the nav link (after `<FollowedTagsPanel />`):
+```diff
+   bookmarks: { id: 'navigation_bar.bookmarks', defaultMessage: 'Bookmarks' },
++  customFeeds: {
++    id: 'navigation_bar.custom_feeds',
++    defaultMessage: 'Custom Feeds',
++  },
+```
+
+Link, after `<FollowedTagsPanel />`:
 
 ```diff
              <FollowedTagsPanel />
@@ -65,76 +65,73 @@ Inside the `namespace :v1` block, alongside other resource routes:
 +              activeIconComponent={TuneActiveIcon}
 +              text={intl.formatMessage(messages.customFeeds)}
 +            />
-+
-             <ColumnLink
-               transparent
-               to='/favourites'
 ```
 
----
-
-## 3. `app/javascript/mastodon/features/ui/util/async-components.js` — async component
+## 3. `ui/util/async-components.js` — async component
 
 ```diff
 +export function CustomFeedsSettings () {
 +  return import('../../custom_feeds_settings');
 +}
-+
 ```
 
-Add this alongside other async component exports in the file.
+## 4. `ui/index.jsx` — route
 
----
-
-## 4. `app/javascript/mastodon/features/ui/index.jsx` — route registration
-
-**Step 4a** — import the async component (in the destructured import from `./util/async-components`):
-
-```diff
-   Lists,
-   ListEdit,
-   ListMembers,
-+  CustomFeedsSettings,
-   Collections,
-```
-
-**Step 4b** — add the route (alongside other settings routes):
+Add `CustomFeedsSettings` to the import from `./util/async-components`, then:
 
 ```diff
              <WrappedRoute path='/lists' component={Lists} content={children} />
 +            <WrappedRoute path='/custom_feeds' component={CustomFeedsSettings} content={children} />
-             <WrappedRoute path='/followed_tags' component={FollowedTags} content={children} />
 ```
 
----
-
-## 5. `app/javascript/mastodon/reducers/index.ts` — reducer registration
-
-**Step 5a** — add the import (alongside other reducer imports):
+## 5. `reducers/index.ts` — reducer
 
 ```diff
 +import { customFeedsReducer } from './custom_feeds';
- import { listsReducer } from './lists';
-```
-
-**Step 5b** — register the reducer in `combineReducers`:
-
-```diff
+ ...
    lists: listsReducer,
 +  customFeeds: customFeedsReducer,
-   followedTags: followedTagsReducer,
 ```
+
+## 6. `actions/streaming.js` — remove a status from one timeline
+
+When a removal strategy fires, the gem publishes `feeds.remove` on the list's
+streaming channel. Mastodon's `delete` event removes a status from *every*
+timeline, so a separate event is needed to drop it from just this one:
+
+```diff
++import { timelineDeleteStatus } from './timelines_typed';
+ ...
+         case 'delete':
+           dispatch(deleteFromTimelines(data.payload));
+           break;
++        case 'feeds.remove':
++          dispatch(timelineDeleteStatus({ statusId: data.payload, timelineKey: timelineId }));
++          break;
+```
+
+This is the most generally useful of the six and the best candidate for upstreaming.
 
 ---
 
-## Upgrade notes
+## Extending the gem from your app
 
-These five patches are one-time. When upgrading the gem:
+Without editing gem files:
+
+- **Backend feed types:** subclass `CustomFeeds::FeedTypes::Base` (`key`,
+  `extra_phases`, `deliver`, `cleanup`) and call `register!` in a `to_prepare` block.
+- **Interaction listeners:** `CustomFeeds::Interactions.subscribe(:name) { |type, status_id, account_id| ... }`.
+- **Prometheus:** `MastodonCustomFeeds::Engine.prometheus_collectors << MyCollector.new`.
+- **Frontend:** register feed types, step option editors and header buttons in
+  `features/custom_feeds_settings/extensions.local.ts`. The install task creates
+  it once and never overwrites it. See `extensions.ts` for the API.
+
+## Upgrading the gem
 
 1. `bundle update mastodon-custom-feeds`
 2. `bin/rails db:migrate`
 3. `bin/rails mastodon_custom_feeds:install:javascript`
 4. `yarn build:production`
 
-The five source patches above do **not** need to be re-applied unless Mastodon significantly
-restructures its navigation system or reducer architecture (rare between minor versions).
+The source edits above are one-time. They need revisiting only if Mastodon
+restructures the files they touch.

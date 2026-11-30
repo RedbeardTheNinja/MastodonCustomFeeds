@@ -28,8 +28,8 @@ module CustomFeeds
           pipeline = CustomFeeds::Pipeline.new(config)
           next unless pipeline.include?(@status, @account)
 
-          CustomFeeds::FeedManager.instance.push_and_stream(config, @status)
-          CustomFeeds::Metrics.record_insert(result: 'pushed')
+          result = config.feed_type_handler.deliver(config, @status)
+          CustomFeeds::Metrics.record_insert(feed_type: config.feed_type, result: result)
         end
       end
     rescue ActiveRecord::RecordNotFound

@@ -26,7 +26,7 @@ module CustomFeeds
 
     def collect_redis_stats
       {
-        'home'     => { pattern: 'feed:home:*',   exclude: nil },
+        'home' => { pattern: 'feed:home:*', exclude: nil },
         'standard' => { pattern: 'feed:custom:*', exclude: ':inserted_at' },
       }.each do |feed_type, spec|
         keys = scan_keys(spec[:pattern])

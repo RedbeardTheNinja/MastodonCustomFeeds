@@ -36,19 +36,19 @@ namespace :mastodon_custom_feeds do
         # -----------------------------------------------------------------------
 
         ntm_poster = Account.create_with(
-          username:     'ntm_demo_poster',
+          username: 'ntm_demo_poster',
           display_name: 'New To Me Demo',
-          note:         'Demo account whose posts feed the New To Me example.'
+          note: 'Demo account whose posts feed the New To Me example.'
         ).find_or_create_by!(id: 11_000_000)
 
         ntm_poster_user = User.create_with(
-          account_id:                   ntm_poster.id,
-          agreement:                    true,
-          password:                     SecureRandom.hex,
-          email:                        ENV.fetch('CF_NTM_EMAIL', 'ntm_demo_poster@localhost'),
-          confirmed_at:                 Time.now.utc,
-          approved:                     true,
-          bypass_registration_checks:   true
+          account_id: ntm_poster.id,
+          agreement: true,
+          password: SecureRandom.hex,
+          email: ENV.fetch('CF_NTM_EMAIL', 'ntm_demo_poster@localhost'),
+          confirmed_at: Time.now.utc,
+          approved: true,
+          bypass_registration_checks: true
         ).find_or_create_by!(id: 11_000_000)
         ntm_poster_user.mark_email_as_confirmed!
         ntm_poster_user.approve!
@@ -56,7 +56,7 @@ namespace :mastodon_custom_feeds do
         Follow.find_or_create_by!(account: admin_account, target_account: ntm_poster)
 
         ntm_list = List.create_with(title: 'New To Me')
-                       .find_or_create_by!(account: admin_account, title: 'New To Me')
+          .find_or_create_by!(account: admin_account, title: 'New To Me')
 
         ntm_config = CustomFeedConfig.find_or_create_by!(list: ntm_list, account: admin_account) do |c|
           c.enabled = true
@@ -70,43 +70,46 @@ namespace :mastodon_custom_feeds do
         ].each do |attrs|
           CustomFeedStep.find_or_create_by!(
             custom_feed_config: ntm_config,
-            phase:              attrs[:phase],
-            step_type:          attrs[:step_type]
-          ) { |s| s.position = attrs[:position]; s.options = attrs[:options] }
+            phase: attrs[:phase],
+            step_type: attrs[:step_type]
+          ) do |s|
+            s.position = attrs[:position]
+            s.options = attrs[:options]
+          end
         end
 
         ListAccount.find_or_create_by!(list: ntm_list, account: ntm_poster)
 
         posts = [
           Status.create_with(
-            text:       'This is a plain text post that will appear in your New To Me feed. ' \
-                        'Try liking it — it should disappear!',
-            account:    ntm_poster,
+            text: 'This is a plain text post that will appear in your New To Me feed. ' \
+                  'Try liking it — it should disappear!',
+            account: ntm_poster,
             visibility: :public
           ).find_or_create_by!(id: 11_000_000),
 
           Status.create_with(
-            text:       'This post has hashtags. #NewToMe #Mastodon #FediDev',
-            account:    ntm_poster,
+            text: 'This post has hashtags. #NewToMe #Mastodon #FediDev',
+            account: ntm_poster,
             visibility: :public
           ).find_or_create_by!(id: 11_000_001),
 
           Status.create_with(
-            text:        'The content behind this CW is perfectly safe.',
+            text: 'The content behind this CW is perfectly safe.',
             spoiler_text: 'New To Me feed test — click to expand',
-            account:     ntm_poster,
-            visibility:  :public
+            account: ntm_poster,
+            visibility: :public
           ).find_or_create_by!(id: 11_000_002),
 
           Status.create_with(
-            text:       'Unlisted post — still eligible for New To Me.',
-            account:    ntm_poster,
+            text: 'Unlisted post — still eligible for New To Me.',
+            account: ntm_poster,
             visibility: :unlisted
           ).find_or_create_by!(id: 11_000_003),
 
           Status.create_with(
-            text:       'Another demo post. The New To Me feed works with any number of posts in the queue.',
-            account:    ntm_poster,
+            text: 'Another demo post. The New To Me feed works with any number of posts in the queue.',
+            account: ntm_poster,
             visibility: :public
           ).find_or_create_by!(id: 11_000_004),
         ]
@@ -127,7 +130,7 @@ namespace :mastodon_custom_feeds do
         # -----------------------------------------------------------------------
 
         tag_list = List.create_with(title: 'Remote: #mastodon')
-                       .find_or_create_by!(account: admin_account, title: 'Remote: #mastodon')
+          .find_or_create_by!(account: admin_account, title: 'Remote: #mastodon')
 
         tag_config = CustomFeedConfig.find_or_create_by!(list: tag_list, account: admin_account) do |c|
           c.enabled              = true
@@ -136,8 +139,8 @@ namespace :mastodon_custom_feeds do
 
         CustomFeedStep.find_or_create_by!(
           custom_feed_config: tag_config,
-          phase:              'source',
-          step_type:          'remote_tag_timeline'
+          phase: 'source',
+          step_type: 'remote_tag_timeline'
         ) do |s|
           s.position = 0
           s.options  = { 'tags' => ['mastodon'], 'domains' => ['fosstodon.org'], 'limit_per_run' => 40 }
@@ -146,7 +149,7 @@ namespace :mastodon_custom_feeds do
         puts "\n=== Remote tag feed ==="
         puts "  List   ##{tag_list.id}   '#{tag_list.title}'"
         puts "  Config ##{tag_config.id}"
-        puts "  Note   Pull source — run the pull worker to populate"
+        puts '  Note   Pull source — run the pull worker to populate'
 
         # -----------------------------------------------------------------------
         # 3. Remote public feed
@@ -154,7 +157,7 @@ namespace :mastodon_custom_feeds do
         # -----------------------------------------------------------------------
 
         pub_list = List.create_with(title: 'Remote: fosstodon.org')
-                       .find_or_create_by!(account: admin_account, title: 'Remote: fosstodon.org')
+          .find_or_create_by!(account: admin_account, title: 'Remote: fosstodon.org')
 
         pub_config = CustomFeedConfig.find_or_create_by!(list: pub_list, account: admin_account) do |c|
           c.enabled              = true
@@ -163,8 +166,8 @@ namespace :mastodon_custom_feeds do
 
         CustomFeedStep.find_or_create_by!(
           custom_feed_config: pub_config,
-          phase:              'source',
-          step_type:          'remote_public_timeline'
+          phase: 'source',
+          step_type: 'remote_public_timeline'
         ) do |s|
           s.position = 0
           s.options  = { 'sources' => [{ 'domain' => 'fosstodon.org', 'local_only' => true }], 'limit_per_run' => 40 }
@@ -173,11 +176,11 @@ namespace :mastodon_custom_feeds do
         puts "\n=== Remote public feed ==="
         puts "  List   ##{pub_list.id}   '#{pub_list.title}'"
         puts "  Config ##{pub_config.id}"
-        puts "  Note   Pull source — run the pull worker to populate"
+        puts '  Note   Pull source — run the pull worker to populate'
       end
 
       puts "\nDone. Visit http://localhost:3000/web/custom_feeds"
-      puts "Take screenshots: node /path/to/mastodon-custom-feeds/scripts/take_screenshots.mjs"
+      puts 'Take screenshots: node /path/to/mastodon-custom-feeds/scripts/take_screenshots.mjs'
     end
   end
 end

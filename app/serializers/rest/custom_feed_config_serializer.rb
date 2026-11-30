@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 class REST::CustomFeedConfigSerializer < ActiveModel::Serializer
-  attributes :id, :list_id, :enabled, :pull_cadence_minutes, :steps
+  attributes :id, :list_id, :feed_type, :enabled, :pull_cadence_minutes, :steps
 
   def id
     object.id.to_s
@@ -14,11 +14,11 @@ class REST::CustomFeedConfigSerializer < ActiveModel::Serializer
   def steps
     object.custom_feed_steps.order(:phase, :position).map do |step|
       {
-        id:        step.id.to_s,
-        phase:     step.phase,
+        id: step.id.to_s,
+        phase: step.phase,
         step_type: step.step_type,
-        position:  step.position,
-        options:   step.options,
+        position: step.position,
+        options: step.options,
       }
     end
   end

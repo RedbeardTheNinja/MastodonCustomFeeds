@@ -84,17 +84,31 @@ step class, so registrations survive Rails reloads in development.
 - `Api::V1::Timelines::ListController.prepend(CustomFeeds::ListControllerConcern)` —
   serves the custom feed timeline when a list has a custom feed config
 
+### Extension points (for host apps)
+
+- `CustomFeeds::FeedTypes::Base` — feed types decide how a candidate that passed the
+  pipeline is delivered (`deliver`), which extra step phases they allow (`extra_phases`)
+  and what Redis keys to clean up (`cleanup`). `standard` is built in.
+- `CustomFeeds::Interactions.subscribe(name) { |type, status_id, account_id| }` — react to
+  favourites, reblogs and replies by local accounts.
+- `MastodonCustomFeeds::Engine.prometheus_collectors` — extra collectors for the embedded exporter.
+- Frontend: `features/custom_feeds_settings/extensions.ts` registry; the host's
+  `extensions.local.ts` (created once by the install task, never overwritten) registers
+  feed types, step option editors and header buttons.
+
+The engine also prepends its routes (`/api/v1/custom_feeds`, `/custom_feeds`) and merges its
+recurring jobs into sidekiq-scheduler's schedule, so the host needs no route or `sidekiq.yml` edits.
+
 ## Testing
 
-Tests live in the **host application** (`mastodon/spec/`), not in this gem. Run them from
-the mastodon fork:
+Specs live in this gem's `spec/` but need Mastodon's `rails_helper`, so run them from the
+Mastodon checkout:
 
 ```bash
-bin/rspec spec/models/custom_feed_config_spec.rb   # example
-bin/flatware rspec spec/                            # full suite
+# in the dev container
+cd /workspaces/mastodon
+bin/rspec /workspaces/MastodonCustomFeeds/spec
 ```
-
-There is no standalone test suite in this repo.
 
 ## Key conventions
 
@@ -104,5 +118,5 @@ There is no standalone test suite in this repo.
   to avoid accidental resolution to a `CustomFeeds::ClassName` that doesn't exist
 - Migrations use `if_not_exists: true` on `create_table` and `add_index` to be idempotent
   for installs where the tables already exist from a previous manual setup
-- The gem's Sidekiq workers are in `app/workers/custom_feeds/` and load via Zeitwerk; they
-  must be registered with the correct class name in `sidekiq.yml` of the host app
+- The gem's Sidekiq workers are in `app/workers/custom_feeds/` and load via Zeitwerk; recurring
+  ones are listed in `Engine::SIDEKIQ_SCHEDULE`

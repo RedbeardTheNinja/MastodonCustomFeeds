@@ -11,4 +11,11 @@
 - Pull-source ingest worker with configurable cadence
 - Settings UI for creating, editing, and deleting custom feeds
 - New To Me migration (safe no-op on clean installs)
-- StatsD metrics for feed inserts and pull-source activity
+- Prometheus metrics for feed inserts, pull-source activity, Redis and table sizes, with a
+  collector the engine registers on Mastodon's embedded exporter
+- Engine-managed API and web routes and Sidekiq schedule (no host route or `sidekiq.yml` edits)
+- Settings UI stylesheet shipped with the frontend files
+- Extension points: `CustomFeeds::FeedTypes` (with `feed_type` column),
+  `CustomFeeds::Interactions` subscribers, extra Prometheus collectors, and a frontend
+  registry loaded from the host-owned `extensions.local.ts`
+- Specs for the gem's models, workers, pipeline and extension points

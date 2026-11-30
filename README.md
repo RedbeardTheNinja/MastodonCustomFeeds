@@ -63,9 +63,9 @@ Layer filters on top of any source:
 
 ## Requirements
 
-- Mastodon >= 4.3 (tested against 4.3.x and 4.4.x)
-- Ruby >= 3.2
-- Sidekiq >= 7
+- Mastodon 4.7.x (tested against v4.7.6)
+- Ruby >= 3.3
+- Sidekiq >= 7 with sidekiq-scheduler (both ship with Mastodon)
 
 ---
 
@@ -75,7 +75,8 @@ Layer filters on top of any source:
 
 ```ruby
 # Gemfile
-gem 'mastodon-custom-feeds', github: 'antyppdet/mastodon-custom-feeds', tag: 'v0.1.0'
+gem 'mastodon-custom-feeds', github: 'RedbeardTheNinja/MastodonCustomFeeds', tag: 'v0.1.0',
+                             require: 'mastodon_custom_feeds'
 ```
 
 ```bash
@@ -98,14 +99,17 @@ a custom feed (no-op on clean installs).
 bin/rails mastodon_custom_feeds:install:javascript
 ```
 
-This copies the React/TypeScript source files into your app's `app/javascript/mastodon/`
-directory. Commit the copied files. Re-run this task when upgrading the gem.
+This copies the React/TypeScript source files and stylesheet into your app's
+`app/javascript/mastodon/` directory. Commit the copied files. Re-run this task when upgrading
+the gem. It also creates `features/custom_feeds_settings/extensions.local.ts` once, for your
+own UI extensions; later runs never overwrite it.
 
 ### 4. Apply Mastodon source patches
 
-See [MASTODON_PATCHES.md](MASTODON_PATCHES.md) for the exact diffs — five small changes
-across two Ruby files and four JavaScript files. These are one-time and survive gem version
-upgrades unless Mastodon restructures its navigation system.
+See [MASTODON_PATCHES.md](MASTODON_PATCHES.md) for the exact diffs. That's six small frontend
+edits (nav entry, route, async component, reducer, one streaming event) plus the Gemfile line.
+The gem adds its own API and web routes, Sidekiq schedule, Prometheus collector and migrations,
+so no Ruby or config files in Mastodon need editing.
 
 ### 5. Rebuild the frontend
 
@@ -129,25 +133,24 @@ The feed is accessible at `/lists/:list_id` in the Mastodon web UI, the same as 
 
 ### Scheduled workers
 
-Add these to your `sidekiq.yml` (or equivalent scheduler config) to enable pull sources and
-time-based removal:
+The engine adds three jobs to sidekiq-scheduler's schedule at Sidekiq startup, each every
+5 minutes on the `scheduler` queue: `custom_feeds_pull_sources`,
+`custom_feeds_time_based_removal` and `custom_feeds_stats_collector`. To change one, define an
+entry with the same name in your `config/sidekiq.yml`; yours takes precedence.
 
-```yaml
-# sidekiq.yml
-:scheduler:
-  :schedule:
-    custom_feeds_pull_sources:
-      :cron: '*/5 * * * *'
-      :class: CustomFeeds::SchedulePullSourcesWorker
+### Metrics
 
-    custom_feeds_time_based_removal:
-      :cron: '*/5 * * * *'
-      :class: CustomFeeds::TimeBasedRemovalWorker
+With `MASTODON_PROMETHEUS_EXPORTER_ENABLED=true` and `MASTODON_PROMETHEUS_EXPORTER_LOCAL=true`,
+the gem registers its collector with Mastodon's embedded exporter and exposes
+`custom_feed_inserts_total`, `custom_feed_pull_source_*`, `custom_feed_redis_*` and
+`custom_feed_pg_table_bytes`. For a standalone exporter, load
+`lib/mastodon_custom_feeds/prometheus_collector.rb` with `prometheus_exporter -a`.
 
-    custom_feeds_stats:
-      :cron: '*/5 * * * *'
-      :class: CustomFeeds::StatsCollectorWorker
-```
+### Extending
+
+Add feed types, step option editors and interaction listeners from your own app without
+editing gem files. See "Extending the gem from your app" in
+[MASTODON_PATCHES.md](MASTODON_PATCHES.md#extending-the-gem-from-your-app).
 
 ---
 

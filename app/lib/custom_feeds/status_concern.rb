@@ -20,11 +20,14 @@ module CustomFeeds
     def enqueue_custom_feed_remove_if_interaction
       return unless account.local?
 
-      if reblog?
-        CustomFeeds::FeedRemoveWorker.perform_async(reblog_of_id, account_id, 'reblog')
-      elsif reply?
-        CustomFeeds::FeedRemoveWorker.perform_async(in_reply_to_id, account_id, 'reply')
-      end
+      interaction_type, target_id =
+        if reblog? then ['reblog', reblog_of_id]
+        elsif reply? then ['reply', in_reply_to_id]
+        end
+      return unless interaction_type
+
+      CustomFeeds::FeedRemoveWorker.perform_async(target_id, account_id, interaction_type)
+      CustomFeeds::Interactions.publish(interaction_type, target_id, account_id)
     end
   end
 end

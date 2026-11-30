@@ -1,10 +1,16 @@
 // See app/serializers/rest/custom_feed_config_serializer.rb
 
-export type CustomFeedPhase =
+export type BuiltInCustomFeedPhase =
   | 'source'
   | 'filter'
   | 'removal_strategy'
   | 'overflow_strategy';
+
+// Feed types registered by host apps may add their own phases.
+export type CustomFeedPhase = BuiltInCustomFeedPhase | (string & {});
+
+// 'standard' is built in; host apps may register more (see extensions.ts).
+export type CustomFeedType = 'standard' | (string & {});
 
 export interface ApiCustomFeedStepJSON {
   id: string;
@@ -20,6 +26,7 @@ export type ApiCustomFeedStepInputJSON = Omit<ApiCustomFeedStepJSON, 'id'>;
 export interface ApiCustomFeedConfigJSON {
   id: string;
   list_id: string;
+  feed_type: CustomFeedType;
   enabled: boolean;
   pull_cadence_minutes: number;
   steps: ApiCustomFeedStepJSON[];
@@ -28,6 +35,7 @@ export interface ApiCustomFeedConfigJSON {
 // Input type for create/update payloads
 export interface ApiCustomFeedConfigInputJSON {
   list_id?: string;
+  feed_type?: CustomFeedType;
   enabled?: boolean;
   pull_cadence_minutes?: number;
   steps?: ApiCustomFeedStepInputJSON[];

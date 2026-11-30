@@ -13,6 +13,7 @@ module CustomFeeds
     def enqueue_custom_feed_remove_on_favourite
       # status_id is always the original status ID (Favourite normalises reblogs before saving)
       CustomFeeds::FeedRemoveWorker.perform_async(status_id, account_id, 'favourite')
+      CustomFeeds::Interactions.publish('favourite', status_id, account_id)
     end
   end
 end

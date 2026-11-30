@@ -3,7 +3,6 @@ import { useCallback, useEffect, useState } from 'react';
 import { defineMessages, useIntl, FormattedMessage } from 'react-intl';
 
 import { Helmet } from 'react-helmet';
-import { Link } from 'react-router-dom';
 
 import AddIcon from '@/material-icons/400-24px/add.svg?react';
 import TuneIcon from '@/material-icons/400-24px/tune.svg?react';
@@ -19,6 +18,9 @@ import { useAppDispatch, useAppSelector } from 'mastodon/store';
 
 import { CustomFeedCard } from './components/custom_feed_card';
 import { CustomFeedForm } from './components/custom_feed_form';
+import { getHeaderButtons } from './extensions';
+import './extensions.local';
+import './custom_feeds.scss';
 
 const messages = defineMessages({
   heading: {
@@ -88,17 +90,22 @@ const CustomFeedsSettings: React.FC<{ multiColumn?: boolean }> = ({
         iconComponent={TuneIcon}
         multiColumn={multiColumn}
         extraButton={
-          !adding && (
-            <button
-              type='button'
-              className='column-header__button'
-              title={intl.formatMessage(messages.addFeed)}
-              aria-label={intl.formatMessage(messages.addFeed)}
-              onClick={handleStartAdding}
-            >
-              <Icon id='plus' icon={AddIcon} />
-            </button>
-          )
+          <span className='column-header__buttons'>
+            {!adding && (
+              <button
+                type='button'
+                className='column-header__button'
+                title={intl.formatMessage(messages.addFeed)}
+                aria-label={intl.formatMessage(messages.addFeed)}
+                onClick={handleStartAdding}
+              >
+                <Icon id='plus' icon={AddIcon} />
+              </button>
+            )}
+            {getHeaderButtons().map(([key, HeaderButton]) => (
+              <HeaderButton key={key} />
+            ))}
+          </span>
         }
       />
 

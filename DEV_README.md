@@ -22,11 +22,26 @@ a working environment:
 3. Wait for the container to build and `bin/setup` to run
 
 The container mounts this gem at `/workspaces/MastodonCustomFeeds` via a volume in
-`.devcontainer/compose.yaml`. The Gemfile in the fork references the gem via:
+`.devcontainer/compose.yaml`. The fork's Gemfile points at GitHub, so production installs
+the pushed revision:
 
 ```ruby
-gem 'mastodon-custom-feeds', path: '../MastodonCustomFeeds', require: 'mastodon_custom_feeds'
+gem 'mastodon-custom-feeds', github: 'RedbeardTheNinja/MastodonCustomFeeds', branch: 'main',
+                             require: 'mastodon_custom_feeds'
 ```
+
+In the dev container, a Bundler local override loads this checkout instead (run once; it's
+stored in the fork's gitignored `.bundle/config`):
+
+```bash
+cd /workspaces/mastodon
+git config --global --add safe.directory /workspaces/MastodonCustomFeeds
+bundle config set --local local.mastodon-custom-feeds /workspaces/MastodonCustomFeeds
+bundle install
+```
+
+`bundle install` records this checkout's HEAD in `Gemfile.lock`, so push gem commits before
+deploying a fork commit that depends on them.
 
 ## Running the dev server
 

@@ -19,6 +19,7 @@ import { useAppDispatch, useAppSelector } from 'mastodon/store';
 import { CustomFeedCard } from './components/custom_feed_card';
 import { CustomFeedForm } from './components/custom_feed_form';
 import { getHeaderButtons } from './extensions';
+
 import './extensions.local';
 import './custom_feeds.scss';
 

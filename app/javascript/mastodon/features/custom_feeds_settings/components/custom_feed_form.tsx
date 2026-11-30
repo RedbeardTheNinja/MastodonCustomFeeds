@@ -383,12 +383,24 @@ export const CustomFeedForm: React.FC<Props> = ({ config, onClose }) => {
   const removeSource = useCallback(makeRemove(setSourceDrafts), [makeRemove]);
   const removeFilter = useCallback(makeRemove(setFilterDrafts), [makeRemove]);
   const removeRemoval = useCallback(makeRemove(setRemovalDrafts), [makeRemove]);
-  const removeOverflow = useCallback(makeRemove(setOverflowDrafts), [makeRemove]);
+  const removeOverflow = useCallback(makeRemove(setOverflowDrafts), [
+    makeRemove,
+  ]);
 
-  const changeSourceOptions = useCallback(makeOptionsChange(setSourceDrafts), [makeOptionsChange]);
-  const changeFilterOptions = useCallback(makeOptionsChange(setFilterDrafts), [makeOptionsChange]);
-  const changeRemovalOptions = useCallback(makeOptionsChange(setRemovalDrafts), [makeOptionsChange]);
-  const changeOverflowOptions = useCallback(makeOptionsChange(setOverflowDrafts), [makeOptionsChange]);
+  const changeSourceOptions = useCallback(makeOptionsChange(setSourceDrafts), [
+    makeOptionsChange,
+  ]);
+  const changeFilterOptions = useCallback(makeOptionsChange(setFilterDrafts), [
+    makeOptionsChange,
+  ]);
+  const changeRemovalOptions = useCallback(
+    makeOptionsChange(setRemovalDrafts),
+    [makeOptionsChange],
+  );
+  const changeOverflowOptions = useCallback(
+    makeOptionsChange(setOverflowDrafts),
+    [makeOptionsChange],
+  );
 
   const handleExtraDraftsChange = useCallback(
     (phase: string, update: (prev: StepDraft[]) => StepDraft[]) => {
@@ -568,7 +580,10 @@ export const CustomFeedForm: React.FC<Props> = ({ config, onClose }) => {
   );
 
   return (
-    <form onSubmit={handleSubmit} className='simple_form app-form custom-feed-form'>
+    <form
+      onSubmit={handleSubmit}
+      className='simple_form app-form custom-feed-form'
+    >
       {!config && (
         <div className='fields-group'>
           {creatingList ? (

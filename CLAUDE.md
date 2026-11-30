@@ -14,11 +14,15 @@ IdeaProjects/
   MastodonCustomFeeds/ ← this gem
 ```
 
-The gem is mounted in the fork via:
+The fork's Gemfile uses the GitHub source; the dev container overrides it with this
+checkout via `bundle config set --local local.mastodon-custom-feeds /workspaces/MastodonCustomFeeds`
+(see DEV_README.md). `Gemfile.lock` pins this repo's HEAD, so push gem commits before
+deploying fork commits that depend on them.
 
 ```ruby
 # Gemfile (in mastodon fork)
-gem 'mastodon-custom-feeds', path: '../MastodonCustomFeeds', require: 'mastodon_custom_feeds'
+gem 'mastodon-custom-feeds', github: 'RedbeardTheNinja/MastodonCustomFeeds', branch: 'main',
+                             require: 'mastodon_custom_feeds'
 ```
 
 ## Architecture

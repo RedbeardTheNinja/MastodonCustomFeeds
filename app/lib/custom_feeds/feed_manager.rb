@@ -72,7 +72,7 @@ module CustomFeeds
 
       redis.publish(
         "timeline:list:#{config.list_id}",
-        Oj.dump(event: :update, payload: InlineRenderer.render(status, nil, :status))
+        JSON.generate({ event: :update, payload: InlineRenderer.render(status, nil, :status) }.as_json)
       )
     end
 
@@ -88,7 +88,7 @@ module CustomFeeds
         # the post from this specific list timeline rather than all timelines.
         # The standard 'delete' event calls deleteFromTimelines which purges
         # the status from every feed in the Redux store (home, public, etc.).
-        redis.publish(channel, Oj.dump(event: 'feeds.remove', payload: id.to_s))
+        redis.publish(channel, JSON.generate({ event: 'feeds.remove', payload: id.to_s }))
       end
     end
 

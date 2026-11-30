@@ -6,7 +6,7 @@ Prometheus collector and loads its own migrations. The settings UI ships its
 own stylesheet.
 
 That leaves these one-time edits to Mastodon source, all of them frontend wiring
-or a single generic streaming event:
+or a single generic streaming event. Anchors below match Mastodon **v4.7.6**.
 
 | # | File | Change |
 |---|---|---|
@@ -56,15 +56,21 @@ Link, after `<FollowedTagsPanel />`:
 
 ```diff
              <FollowedTagsPanel />
-+
-+            <ColumnLink
-+              transparent
-+              to='/custom_feeds'
-+              icon='tune'
-+              iconComponent={TuneIcon}
-+              activeIconComponent={TuneActiveIcon}
-+              text={intl.formatMessage(messages.customFeeds)}
-+            />
+
++            <li>
++              <ColumnLink
++                transparent
++                to='/custom_feeds'
++                icon='tune'
++                iconComponent={TuneIcon}
++                activeIconComponent={TuneActiveIcon}
++                text={intl.formatMessage(messages.customFeeds)}
++              />
++            </li>
+             <li>
+               <ColumnLink
+                 transparent
+                 to='/favourites'
 ```
 
 ## 3. `ui/util/async-components.js` — async component
@@ -106,6 +112,7 @@ timeline, so a separate event is needed to drop it from just this one:
            dispatch(deleteFromTimelines(data.payload));
            break;
 +        case 'feeds.remove':
++          // @ts-expect-error
 +          dispatch(timelineDeleteStatus({ statusId: data.payload, timelineKey: timelineId }));
 +          break;
 ```

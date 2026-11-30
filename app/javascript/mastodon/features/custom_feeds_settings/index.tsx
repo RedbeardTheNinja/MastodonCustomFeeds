@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 
 import { defineMessages, useIntl, FormattedMessage } from 'react-intl';
 
-import { Helmet } from 'react-helmet';
+import { Helmet } from '@unhead/react/helmet';
 
 import AddIcon from '@/material-icons/400-24px/add.svg?react';
 import TuneIcon from '@/material-icons/400-24px/tune.svg?react';

@@ -1,6 +1,7 @@
 import { useState, useCallback } from 'react';
 
 import { defineMessages, useIntl, FormattedMessage } from 'react-intl';
+import type { MessageDescriptor } from 'react-intl';
 
 import {
   createCustomFeed,
@@ -341,67 +342,6 @@ export const CustomFeedForm: React.FC<Props> = ({ config, onClose }) => {
     stepsFor(config, 'overflow_strategy'),
   );
 
-  const makeAdd = useCallback(
-    (setter: React.Dispatch<React.SetStateAction<StepDraft[]>>) =>
-      (stepType: string) => {
-        const key = `${stepType}_new_${Date.now()}`;
-        setter((prev) => [
-          ...prev,
-          {
-            key,
-            step_type: stepType,
-            options: defaultOptionsFor(stepType),
-          },
-        ]);
-      },
-    [],
-  );
-
-  const makeRemove = useCallback(
-    (setter: React.Dispatch<React.SetStateAction<StepDraft[]>>) =>
-      (key: string) => {
-        setter((prev) => prev.filter((d) => d.key !== key));
-      },
-    [],
-  );
-
-  const makeOptionsChange = useCallback(
-    (setter: React.Dispatch<React.SetStateAction<StepDraft[]>>) =>
-      (key: string, options: Record<string, unknown>) => {
-        setter((prev) =>
-          prev.map((d) => (d.key === key ? { ...d, options } : d)),
-        );
-      },
-    [],
-  );
-
-  const addSource = useCallback(makeAdd(setSourceDrafts), [makeAdd]);
-  const addFilter = useCallback(makeAdd(setFilterDrafts), [makeAdd]);
-  const addRemoval = useCallback(makeAdd(setRemovalDrafts), [makeAdd]);
-  const addOverflow = useCallback(makeAdd(setOverflowDrafts), [makeAdd]);
-
-  const removeSource = useCallback(makeRemove(setSourceDrafts), [makeRemove]);
-  const removeFilter = useCallback(makeRemove(setFilterDrafts), [makeRemove]);
-  const removeRemoval = useCallback(makeRemove(setRemovalDrafts), [makeRemove]);
-  const removeOverflow = useCallback(makeRemove(setOverflowDrafts), [
-    makeRemove,
-  ]);
-
-  const changeSourceOptions = useCallback(makeOptionsChange(setSourceDrafts), [
-    makeOptionsChange,
-  ]);
-  const changeFilterOptions = useCallback(makeOptionsChange(setFilterDrafts), [
-    makeOptionsChange,
-  ]);
-  const changeRemovalOptions = useCallback(
-    makeOptionsChange(setRemovalDrafts),
-    [makeOptionsChange],
-  );
-  const changeOverflowOptions = useCallback(
-    makeOptionsChange(setOverflowDrafts),
-    [makeOptionsChange],
-  );
-
   const handleExtraDraftsChange = useCallback(
     (phase: string, update: (prev: StepDraft[]) => StepDraft[]) => {
       setExtraDrafts((prev) => ({
@@ -441,8 +381,8 @@ export const CustomFeedForm: React.FC<Props> = ({ config, onClose }) => {
     overflowDrafts,
   ]);
 
-  const handleSubmit = useCallback(
-    (e: React.FormEvent) => {
+  const handleSubmit = useCallback<React.SubmitEventHandler<HTMLFormElement>>(
+    (e) => {
       e.preventDefault();
       setSubmitting(true);
 
@@ -651,48 +591,40 @@ export const CustomFeedForm: React.FC<Props> = ({ config, onClose }) => {
         </div>
       )}
 
-      <PhaseSection
-        phaseLabel={messages.sourcePhase}
+      <DraftPhaseSection
+        label={messages.sourcePhase}
         addLabel={messages.addSource}
+        stepTypes={PHASE_OPTIONS.source}
         drafts={sourceDrafts}
-        availableOptions={PHASE_OPTIONS.source}
-        onAdd={addSource}
-        onRemove={removeSource}
-        onOptionsChange={changeSourceOptions}
+        onUpdate={setSourceDrafts}
       />
 
       {renderExtraPhases('before_filters')}
 
-      <PhaseSection
-        phaseLabel={activeFeedType?.filterPhaseLabel ?? messages.filterPhase}
+      <DraftPhaseSection
+        label={activeFeedType?.filterPhaseLabel ?? messages.filterPhase}
         addLabel={activeFeedType?.filterAddLabel ?? messages.addFilter}
+        stepTypes={PHASE_OPTIONS.filter}
         drafts={filterDrafts}
-        availableOptions={PHASE_OPTIONS.filter}
-        onAdd={addFilter}
-        onRemove={removeFilter}
-        onOptionsChange={changeFilterOptions}
+        onUpdate={setFilterDrafts}
       />
 
       {renderExtraPhases('after_filters')}
 
-      <PhaseSection
-        phaseLabel={messages.removalPhase}
+      <DraftPhaseSection
+        label={messages.removalPhase}
         addLabel={messages.addRemoval}
+        stepTypes={PHASE_OPTIONS.removal_strategy}
         drafts={removalDrafts}
-        availableOptions={PHASE_OPTIONS.removal_strategy}
-        onAdd={addRemoval}
-        onRemove={removeRemoval}
-        onOptionsChange={changeRemovalOptions}
+        onUpdate={setRemovalDrafts}
       />
 
-      <PhaseSection
-        phaseLabel={messages.overflowPhase}
+      <DraftPhaseSection
+        label={messages.overflowPhase}
         addLabel={messages.addOverflow}
+        stepTypes={PHASE_OPTIONS.overflow_strategy}
         drafts={overflowDrafts}
-        availableOptions={PHASE_OPTIONS.overflow_strategy}
-        onAdd={addOverflow}
-        onRemove={removeOverflow}
-        onOptionsChange={changeOverflowOptions}
+        onUpdate={setOverflowDrafts}
       />
 
       {showCadence && (
@@ -754,15 +686,20 @@ export const CustomFeedForm: React.FC<Props> = ({ config, onClose }) => {
   );
 };
 
-// A pipeline phase contributed by a registered feed type (see extensions.ts).
-const ExtraPhaseSection: React.FC<{
-  phase: ExtraPhase;
+type DraftsUpdate = (update: (prev: StepDraft[]) => StepDraft[]) => void;
+
+// Edits the step drafts of one pipeline phase.
+const DraftPhaseSection: React.FC<{
+  label: MessageDescriptor;
+  addLabel: MessageDescriptor;
+  stepTypes: StepOption[];
+  maxSteps?: number;
   drafts: StepDraft[];
-  onChange: (phase: string, update: (prev: StepDraft[]) => StepDraft[]) => void;
-}> = ({ phase, drafts, onChange }) => {
+  onUpdate: DraftsUpdate;
+}> = ({ label, addLabel, stepTypes, maxSteps, drafts, onUpdate }) => {
   const handleAdd = useCallback(
     (stepType: string) => {
-      onChange(phase.phase, (prev) => [
+      onUpdate((prev) => [
         ...prev,
         {
           key: `${stepType}_new_${Date.now()}`,
@@ -771,35 +708,60 @@ const ExtraPhaseSection: React.FC<{
         },
       ]);
     },
-    [onChange, phase.phase],
+    [onUpdate],
   );
 
   const handleRemove = useCallback(
     (key: string) => {
-      onChange(phase.phase, (prev) => prev.filter((d) => d.key !== key));
+      onUpdate((prev) => prev.filter((d) => d.key !== key));
     },
-    [onChange, phase.phase],
+    [onUpdate],
   );
 
   const handleOptionsChange = useCallback(
     (key: string, options: Record<string, unknown>) => {
-      onChange(phase.phase, (prev) =>
+      onUpdate((prev) =>
         prev.map((d) => (d.key === key ? { ...d, options } : d)),
       );
+    },
+    [onUpdate],
+  );
+
+  return (
+    <PhaseSection
+      phaseLabel={label}
+      addLabel={addLabel}
+      drafts={drafts}
+      availableOptions={stepTypes}
+      maxSteps={maxSteps}
+      onAdd={handleAdd}
+      onRemove={handleRemove}
+      onOptionsChange={handleOptionsChange}
+    />
+  );
+};
+
+// A pipeline phase contributed by a registered feed type (see extensions.ts).
+const ExtraPhaseSection: React.FC<{
+  phase: ExtraPhase;
+  drafts: StepDraft[];
+  onChange: (phase: string, update: (prev: StepDraft[]) => StepDraft[]) => void;
+}> = ({ phase, drafts, onChange }) => {
+  const handleUpdate = useCallback<DraftsUpdate>(
+    (update) => {
+      onChange(phase.phase, update);
     },
     [onChange, phase.phase],
   );
 
   return (
-    <PhaseSection
-      phaseLabel={phase.label}
+    <DraftPhaseSection
+      label={phase.label}
       addLabel={phase.addLabel}
-      drafts={drafts}
-      availableOptions={phase.stepTypes}
+      stepTypes={phase.stepTypes}
       maxSteps={phase.maxSteps}
-      onAdd={handleAdd}
-      onRemove={handleRemove}
-      onOptionsChange={handleOptionsChange}
+      drafts={drafts}
+      onUpdate={handleUpdate}
     />
   );
 };

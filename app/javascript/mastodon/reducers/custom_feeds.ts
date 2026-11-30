@@ -38,7 +38,7 @@ export const customFeedsReducer: Reducer<State> = (
   ) {
     return normalizeConfig(state, action.payload);
   } else if (deleteCustomFeed.fulfilled.match(action)) {
-    const id = (action.meta.arg as { id: string }).id;
+    const id = action.meta.arg.id;
     return state.delete(id);
   }
 

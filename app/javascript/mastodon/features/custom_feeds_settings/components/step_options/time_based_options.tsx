@@ -20,7 +20,8 @@ interface Props {
 
 export const TimeBasedOptions: React.FC<Props> = ({ options, onChange }) => {
   const intl = useIntl();
-  const durationMinutes = (options.duration_minutes as number | undefined) ?? 60;
+  const durationMinutes =
+    (options.duration_minutes as number | undefined) ?? 60;
 
   // Represent internally as minutes; display in minutes if < 60 else hours.
   const isHours = durationMinutes >= 60 && durationMinutes % 60 === 0;
@@ -67,8 +68,12 @@ export const TimeBasedOptions: React.FC<Props> = ({ options, onChange }) => {
           value={displayUnit}
           onChange={handleUnitChange}
         >
-          <option value='minutes'>{intl.formatMessage(messages.unitMinutes)}</option>
-          <option value='hours'>{intl.formatMessage(messages.unitHours)}</option>
+          <option value='minutes'>
+            {intl.formatMessage(messages.unitMinutes)}
+          </option>
+          <option value='hours'>
+            {intl.formatMessage(messages.unitHours)}
+          </option>
         </select>
       </div>
     </div>

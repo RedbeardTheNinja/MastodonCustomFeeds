@@ -12,7 +12,10 @@ export const FriendsLikedOptions: React.FC<Props> = ({ options, onChange }) => {
 
   const handleChange = useCallback(
     (e: React.ChangeEvent<HTMLInputElement>) => {
-      onChange({ ...options, min_interactions: parseInt(e.target.value, 10) || 1 });
+      onChange({
+        ...options,
+        min_interactions: parseInt(e.target.value, 10) || 1,
+      });
     },
     [options, onChange],
   );

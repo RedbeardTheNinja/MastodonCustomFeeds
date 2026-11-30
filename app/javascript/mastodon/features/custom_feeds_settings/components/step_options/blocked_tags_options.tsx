@@ -3,7 +3,6 @@ import { useCallback } from 'react';
 import { defineMessages, useIntl, FormattedMessage } from 'react-intl';
 
 import DeleteIcon from '@/material-icons/400-24px/delete.svg?react';
-
 import { Icon } from 'mastodon/components/icon';
 
 const messages = defineMessages({
@@ -25,14 +24,24 @@ interface RowProps {
   onRemove: (index: number) => void;
 }
 
-const TagRow: React.FC<RowProps> = ({ tag, index, showRemove, onChange, onRemove }) => {
+const TagRow: React.FC<RowProps> = ({
+  tag,
+  index,
+  showRemove,
+  onChange,
+  onRemove,
+}) => {
   const intl = useIntl();
 
   const handleChange = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) => { onChange(index, e.target.value); },
+    (e: React.ChangeEvent<HTMLInputElement>) => {
+      onChange(index, e.target.value);
+    },
     [onChange, index],
   );
-  const handleRemove = useCallback(() => { onRemove(index); }, [onRemove, index]);
+  const handleRemove = useCallback(() => {
+    onRemove(index);
+  }, [onRemove, index]);
 
   return (
     <div className='step-options__row'>
@@ -69,7 +78,9 @@ export const BlockedTagsOptions: React.FC<Props> = ({ options, onChange }) => {
 
   const handleTagChange = useCallback(
     (index: number, value: string) => {
-      const next = tags.map((t, i) => (i === index ? value.replace(/^#/, '') : t));
+      const next = tags.map((t, i) =>
+        i === index ? value.replace(/^#/, '') : t,
+      );
       onChange({ ...options, tags: next });
     },
     [tags, options, onChange],
@@ -106,7 +117,11 @@ export const BlockedTagsOptions: React.FC<Props> = ({ options, onChange }) => {
         />
       ))}
 
-      <button type='button' className='step-options__add-btn' onClick={handleAdd}>
+      <button
+        type='button'
+        className='step-options__add-btn'
+        onClick={handleAdd}
+      >
         <FormattedMessage
           id='custom_feeds.step_options.add_tag'
           defaultMessage='Add tag'

@@ -2,17 +2,18 @@ import { useCallback, useEffect, useState } from 'react';
 
 import { defineMessages, useIntl, FormattedMessage } from 'react-intl';
 
+import { PlusIcon } from '@phosphor-icons/react';
 import { Helmet } from '@unhead/react/helmet';
 
-import AddIcon from '@/material-icons/400-24px/add.svg?react';
-import TuneIcon from '@/material-icons/400-24px/tune.svg?react';
 import SquigglyArrow from '@/svg-icons/squiggly_arrow.svg?react';
 import { fetchCustomFeeds } from 'mastodon/actions/custom_feeds';
 import { fetchLists } from 'mastodon/actions/lists_typed';
 import type { ApiCustomFeedConfigJSON } from 'mastodon/api_types/custom_feeds';
 import { Column } from 'mastodon/components/column';
-import { ColumnHeader } from 'mastodon/components/column_header';
-import { Icon } from 'mastodon/components/icon';
+import {
+  ColumnHeader,
+  ColumnHeaderButton,
+} from 'mastodon/components/column_header';
 import ScrollableList from 'mastodon/components/scrollable_list';
 import { useAppDispatch, useAppSelector } from 'mastodon/store';
 
@@ -87,26 +88,23 @@ const CustomFeedsSettings: React.FC<{ multiColumn?: boolean }> = ({
     >
       <ColumnHeader
         title={intl.formatMessage(messages.heading)}
-        icon='tune'
-        iconComponent={TuneIcon}
-        multiColumn={multiColumn}
-        extraButton={
-          <span className='column-header__buttons'>
-            {!adding && (
-              <button
-                type='button'
-                className='column-header__button'
-                title={intl.formatMessage(messages.addFeed)}
-                aria-label={intl.formatMessage(messages.addFeed)}
-                onClick={handleStartAdding}
-              >
-                <Icon id='plus' icon={AddIcon} />
-              </button>
-            )}
+        extraButtons={
+          <>
             {getHeaderButtons().map(([key, HeaderButton]) => (
               <HeaderButton key={key} />
             ))}
-          </span>
+            {!adding && (
+              <ColumnHeaderButton
+                showTextOnDesktop
+                variant='solid'
+                color='accent'
+                icon={PlusIcon}
+                onClick={handleStartAdding}
+              >
+                {intl.formatMessage(messages.addFeed)}
+              </ColumnHeaderButton>
+            )}
+          </>
         }
       />
 

@@ -63,7 +63,7 @@ Layer filters on top of any source:
 
 ## Requirements
 
-- Mastodon 4.7.x (tested against v4.7.6)
+- Mastodon 5.0.x (tested against v5.0.0); use gem v0.1.0 for Mastodon 4.7
 - Ruby >= 3.3
 - Sidekiq >= 7 with sidekiq-scheduler (both ship with Mastodon)
 

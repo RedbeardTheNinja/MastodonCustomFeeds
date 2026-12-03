@@ -1,5 +1,17 @@
 # Changelog
 
+## [Unreleased]
+
+Requires Mastodon 5.0. Tested on v5.0.0 with Ruby 4.0. Use v0.1.0 on Mastodon 4.7.
+
+### Changed
+- Settings page header uses Mastodon 5.0's `ColumnHeader` API (`extraButtons`,
+  `ColumnHeaderButton`); the add button is a labelled accent button
+- Settings stylesheet uses Mastodon 5.0 colour tokens (`--color-text-brand`,
+  `--color-border-brand`, `--color-text-warning`); the old variable names were undefined
+- `MASTODON_PATCHES.md` anchors updated for Mastodon 5.0 (redesigned navigation panel,
+  `async-components.ts`)
+
 ## [0.1.0] - 2026-11-30
 
 Requires Mastodon 4.7. Tested on v4.7.6 with Ruby 4.0.

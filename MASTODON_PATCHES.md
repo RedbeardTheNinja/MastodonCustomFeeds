@@ -6,13 +6,14 @@ Prometheus collector and loads its own migrations. The settings UI ships its
 own stylesheet.
 
 That leaves these one-time edits to Mastodon source, all of them frontend wiring
-or a single generic streaming event. Anchors below match Mastodon **v4.7.6**.
+or a single generic streaming event. Anchors below match Mastodon **v5.0.0**. For Mastodon 4.7, use gem v0.1.0 and the
+`MASTODON_PATCHES.md` in that tag.
 
 | # | File | Change |
 |---|---|---|
 | 1 | `Gemfile` | add the gem |
 | 2 | `app/javascript/mastodon/features/navigation_panel/index.tsx` | nav entry |
-| 3 | `app/javascript/mastodon/features/ui/util/async-components.js` | async component |
+| 3 | `app/javascript/mastodon/features/ui/util/async-components.ts` | async component |
 | 4 | `app/javascript/mastodon/features/ui/index.jsx` | route |
 | 5 | `app/javascript/mastodon/reducers/index.ts` | reducer |
 | 6 | `app/javascript/mastodon/actions/streaming.js` | `feeds.remove` event |
@@ -29,54 +30,55 @@ yarn build:production
 ## 1. `Gemfile`
 
 ```ruby
-gem 'mastodon-custom-feeds', github: 'RedbeardTheNinja/MastodonCustomFeeds', tag: 'v0.1.0',
+gem 'mastodon-custom-feeds', github: 'RedbeardTheNinja/MastodonCustomFeeds', branch: 'main',
                              require: 'mastodon_custom_feeds'
 ```
 
+`main` supports Mastodon 5.0; `tag: 'v0.1.0'` is the Mastodon 4.7 release.
+
 ## 2. `navigation_panel/index.tsx` — nav entry
 
-Icon imports, alongside the other icon imports:
+Mastodon 5.0 shows lists as a "Custom Feeds" section in the navigation panel. The
+settings link goes inside that section, after "Create Feed", labelled "Feed Settings"
+so it does not repeat the section title.
+
+Icon, in the `@phosphor-icons/react` import:
 
 ```diff
-+import TuneActiveIcon from '@/material-icons/400-24px/tune-fill.svg?react';
-+import TuneIcon from '@/material-icons/400-24px/tune.svg?react';
+   MagnifyingGlassIcon,
++  SlidersHorizontalIcon,
+   UserPlusIcon,
+ } from '@phosphor-icons/react';
 ```
 
-Message descriptor, in the `defineMessages` block:
+Link, after the "Create Feed" link in the `custom-feeds` `ListSection`:
 
 ```diff
-   bookmarks: { id: 'navigation_bar.bookmarks', defaultMessage: 'Bookmarks' },
-+  customFeeds: {
-+    id: 'navigation_bar.custom_feeds',
-+    defaultMessage: 'Custom Feeds',
-+  },
-```
-
-Link, after `<FollowedTagsPanel />`:
-
-```diff
-             <FollowedTagsPanel />
-
-+            <li>
-+              <ColumnLink
-+                transparent
+               <NavigationLink key='new' to='/lists/new' icon={PlusIcon}>
+                 <FormattedMessage
+                   id='tabs_bar.create_custom_feed'
+                   defaultMessage='Create Feed'
+                 />
+               </NavigationLink>
++              <NavigationLink
++                key='settings'
 +                to='/custom_feeds'
-+                icon='tune'
-+                iconComponent={TuneIcon}
-+                activeIconComponent={TuneActiveIcon}
-+                text={intl.formatMessage(messages.customFeeds)}
-+              />
-+            </li>
-             <li>
-               <ColumnLink
-                 transparent
-                 to='/favourites'
++                icon={SlidersHorizontalIcon}
++              >
++                <FormattedMessage
++                  id='navigation_bar.custom_feeds'
++                  defaultMessage='Feed Settings'
++                />
++              </NavigationLink>
 ```
 
-## 3. `ui/util/async-components.js` — async component
+The mobile slide-out menu reuses this panel. The collapsed desktop sidebar
+(`collapsed.tsx`) has its own feeds menu and does not get the link.
+
+## 3. `ui/util/async-components.ts` — async component
 
 ```diff
-+export function CustomFeedsSettings () {
++export function CustomFeedsSettings() {
 +  return import('../../custom_feeds_settings');
 +}
 ```
